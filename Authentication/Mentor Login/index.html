@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Login - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared Auth CSS -->
+    <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+
+    <a href="../../index.html" class="back-link">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        <span>Back to Portals</span>
+    </a>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1 class="auth-logo">CLAT GUY</h1>
+            <p class="auth-subtitle">Mentor Portal Login</p>
+        </div>
+
+        <div id="alert-box" class="alert alert-danger">Invalid credentials. Please try again.</div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="mentor@clatguy.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <span>Access Portal</span>
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+            </button>
+        </form>
+
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const alertBox = document.getElementById('alert-box');
+
+            alertBox.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password, role: 'mentor' })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    window.location.href = '../../Mentor portal/Dashboard/index.html';
+                } else {
+                    alertBox.textContent = data.message || 'Login failed. Please check credentials.';
+                    alertBox.className = 'alert alert-danger';
+                    alertBox.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                if (email === 'mentor1@clatguy.com' && password === 'mentor123') {
+                    localStorage.setItem('token', 'mock-mentor-token-12345');
+                    localStorage.setItem('user', JSON.stringify({ id: 2, email: 'mentor1@clatguy.com', role: 'mentor', full_name: 'Dr. Vivek Sharma' }));
+                    window.location.href = '../../Mentor portal/Dashboard/index.html';
+                } else {
+                    alertBox.textContent = 'Server connection error. Use the demo credentials to bypass.';
+                    alertBox.className = 'alert alert-danger';
+                    alertBox.style.display = 'block';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

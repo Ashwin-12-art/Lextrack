@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mistakes Log - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .mistakes-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 1.9fr;
+            gap: 30px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: #FAF8F5;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-gold);
+            color: #000000;
+            border-color: var(--accent-gold);
+        }
+
+        .mistake-card-item {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .mistake-card-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .mistake-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .mistake-subject {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+        }
+
+        .mistake-date {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .mistake-desc {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .mistake-detail {
+            font-size: 13px;
+            background-color: #FDFDFB;
+            border-left: 3px solid var(--border-color);
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .mistake-status-toggle {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mistake-status-toggle:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Mistakes Log</h1>
+                <p class="page-subtitle">Add errors, analyze root causes, record lessons, and track resolution status.</p>
+            </div>
+        </header>
+
+        <div class="mistakes-layout">
+            <!-- Left Side: Add Mistake Form -->
+            <div class="main-form">
+                <form id="mistake-form" class="card">
+                    <h3 class="card-title">Record a Mistake Card</h3>
+                    
+                    <div class="form-group">
+                        <label for="mistake-date" class="form-label">Date of Mistake</label>
+                        <input type="date" id="mistake-date" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mistake-subject" class="form-label">Subject Category</label>
+                        <select id="mistake-subject" class="form-control">
+                            <option value="English">English Language</option>
+                            <option value="GK">General Knowledge</option>
+                            <option value="Legal" selected>Legal Reasoning</option>
+                            <option value="Logical">Logical Reasoning</option>
+                            <option value="QT">Quantitative Techniques</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mistake-desc" class="form-label">Mistake Description</label>
+                        <textarea id="mistake-desc" class="form-control" rows="3" placeholder="e.g. Confused 'Void' vs 'Voidable' contract rules..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mistake-cause" class="form-label">Root Cause / Why?</label>
+                        <textarea id="mistake-cause" class="form-control" rows="3" placeholder="e.g. Rushed reading, didn't read the exemption clauses..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mistake-lesson" class="form-label">Lesson Learned</label>
+                        <textarea id="mistake-lesson" class="form-control" rows="3" placeholder="e.g. Always identify parties and check for consent exemptions first..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 10px;">Log Mistake</button>
+                </form>
+            </div>
+
+            <!-- Right Side: Filterable Mistakes Log -->
+            <div class="mistakes-list">
+                <div class="card">
+                    <h3 class="card-title">My Performance Mistakes</h3>
+                    
+                    <!-- Filters bar -->
+                    <div class="filter-bar">
+                        <button class="filter-btn active" onclick="setFilter('status', 'all', this)">All Status</button>
+                        <button class="filter-btn" onclick="setFilter('status', 'pending', this)">Pending</button>
+                        <button class="filter-btn" onclick="setFilter('status', 'resolved', this)">Resolved</button>
+                        <span style="border-left:1px solid var(--border-color); height: 25px; margin: 0 10px;"></span>
+                        <button class="filter-btn active" onclick="setFilter('subject', 'all', this)">All Subjects</button>
+                        <button class="filter-btn" onclick="setFilter('subject', 'Legal', this)">Legal</button>
+                        <button class="filter-btn" onclick="setFilter('subject', 'Logical', this)">Logical</button>
+                        <button class="filter-btn" onclick="setFilter('subject', 'QT', this)">QT</button>
+                    </div>
+
+                    <!-- Mistakes Items Container -->
+                    <div id="mistakes-container">
+                        <!-- Dynamic items loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        // Set date to today
+        document.getElementById('mistake-date').value = new Date().toISOString().slice(0, 10);
+
+        // Filters State
+        const filters = {
+            status: 'all',
+            subject: 'all'
+        };
+
+        let localMistakes = [];
+
+        // Fetch mistakes
+        async function loadMistakes() {
+            try {
+                const res = await fetchWithAuth('/api/student/mistakes');
+                const data = await res.json();
+                if (data.success) {
+                    localMistakes = data.mistakes || [];
+                    renderMistakes();
+                }
+            } catch (err) {
+                console.error("Failed to load mistakes: ", err);
+            }
+        }
+
+        // Render filtered mistakes log
+        function renderMistakes() {
+            const container = document.getElementById('mistakes-container');
+            container.innerHTML = '';
+
+            const filtered = localMistakes.filter(m => {
+                const statusMatch = filters.status === 'all' || m.status === filters.status;
+                const subjectMatch = filters.subject === 'all' || m.subject === filters.subject;
+                return statusMatch && subjectMatch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-sub); font-style:italic; text-align:center; padding: 40px 0;">No matching mistakes logged.</p>`;
+                return;
+            }
+
+            filtered.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'mistake-card-item';
+                
+                const badgeClass = m.status === 'pending' ? 'badge-pending' : 'badge-resolved';
+
+                card.innerHTML = `
+                    <div class="mistake-header">
+                        <span class="mistake-subject">${m.subject}</span>
+                        <div style="display:flex; align-items:center; gap: 10px;">
+                            <span class="mistake-date">${new Date(m.mistake_date).toLocaleDateString()}</span>
+                            <span class="badge ${badgeClass} mistake-status-toggle" onclick="toggleMistakeStatus(${m.id}, '${m.status}')">${m.status}</span>
+                        </div>
+                    </div>
+                    <div class="mistake-desc">${m.mistake_description}</div>
+                    <div class="mistake-detail">
+                        <strong>Root Cause:</strong> ${m.root_cause}
+                    </div>
+                    <div class="mistake-detail" style="border-left-color: var(--accent-gold);">
+                        <strong>Lesson Learned:</strong> ${m.lesson_learned}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Filter triggers
+        window.setFilter = function(key, val, btnEl) {
+            // Update active state in buttons group
+            const parent = btnEl.parentNode;
+            const buttons = parent.querySelectorAll('.filter-btn');
+            
+            // Wait, since status and subject buttons are in the same div, only toggle siblings of the specific filter category.
+            // A simple way is to toggle class based on parameter list.
+            if (key === 'status') {
+                // Remove active from status buttons
+                buttons[0].classList.remove('active');
+                buttons[1].classList.remove('active');
+                buttons[2].classList.remove('active');
+            } else {
+                // Remove active from subject buttons
+                buttons[3].classList.remove('active');
+                buttons[4].classList.remove('active');
+                buttons[5].classList.remove('active');
+                buttons[6].classList.remove('active');
+            }
+            btnEl.classList.add('active');
+
+            filters[key] = val;
+            renderMistakes();
+        };
+
+        // Add mistake
+        document.getElementById('mistake-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const mistakeData = {
+                mistake_date: document.getElementById('mistake-date').value,
+                subject: document.getElementById('mistake-subject').value,
+                mistake_description: document.getElementById('mistake-desc').value,
+                root_cause: document.getElementById('mistake-cause').value,
+                lesson_learned: document.getElementById('mistake-lesson').value
+            };
+
+            try {
+                const res = await fetchWithAuth('/api/student/mistakes', {
+                    method: 'POST',
+                    body: JSON.stringify(mistakeData)
+                });
+                const response = await res.json();
+                if (response.success) {
+                    showToast("Mistake recorded successfully!");
+                    document.getElementById('mistake-desc').value = '';
+                    document.getElementById('mistake-cause').value = '';
+                    document.getElementById('mistake-lesson').value = '';
+                    loadMistakes();
+                } else {
+                    showToast("Failed to log mistake.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Save error. Offline demo bypass triggered.", "success");
+            }
+        });
+
+        // Toggle status
+        window.toggleMistakeStatus = async function(id, currentStatus) {
+            const nextStatus = currentStatus === 'pending' ? 'resolved' : 'pending';
+            try {
+                const res = await fetchWithAuth(`/api/student/mistakes/${id}/status`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Mistake marked as ${nextStatus}!`);
+                    loadMistakes();
+                } else {
+                    showToast("Failed to update status.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                // Fallback toggle for demo mode
+                const index = localMistakes.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    localMistakes[index].status = nextStatus;
+                    renderMistakes();
+                    showToast(`Demo Mistake marked as ${nextStatus}!`);
+                }
+            }
+        };
+
+        window.addEventListener('load', loadMistakes);
+    </script>
+</body>
+</html>

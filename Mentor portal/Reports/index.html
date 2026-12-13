@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Overview - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .report-template {
+            border: 1px solid var(--border-color);
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media print {
+            .sidebar { display: none !important; }
+            .app-container { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+            .btn, .header-row select, .header-row button { display: none !important; }
+            .report-template { border: none !important; box-shadow: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Batch Summary Reports</h1>
+                <p class="page-subtitle">Compile and print official progress card logs for the executive committee.</p>
+            </div>
+            <div>
+                <button onclick="window.print()" class="btn btn-gold">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 002 2zm3-11V3a1 1 0 011-1h2a1 1 0 011 1v3h-4z" /></svg>
+                    Print / Export PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Report selection -->
+        <div class="card" style="padding:20px; display:flex; gap:15px; align-items:center;">
+            <span style="font-weight:600; font-size:14px;">Select Report:</span>
+            <select class="form-control" style="width:200px;">
+                <option value="weekly">Weekly Progress Summary</option>
+                <option value="monthly">Monthly Progress Summary</option>
+            </select>
+            <select class="form-control" style="width:200px;">
+                <option value="all">All Batches</option>
+                <option value="CLAT 2026 Batch A">CLAT 2026 Batch A</option>
+            </select>
+            <button class="btn" style="border-radius:10px; font-size:13px; padding: 10px 20px;">Generate Report</button>
+        </div>
+
+        <!-- Printable Report card -->
+        <div class="report-template">
+            <div class="report-header">
+                <h2 style="font-size:26px; text-transform:uppercase; letter-spacing:1px; font-weight:800;">CLAT GUY CLAT Training</h2>
+                <p style="color:var(--text-sub); font-size:14px; margin-top:5px;">Weekly Progress Audit Report | Compiled on: <span id="report-date">-</span></p>
+            </div>
+
+            <div class="report-grid">
+                <div>
+                    <h4 style="border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:12px;">Cohort Demographics</h4>
+                    <table style="width:100%; font-size:14px; line-height:2;">
+                        <tr><td>Active Students:</td><td style="text-align:right; font-weight:600;">15 Students</td></tr>
+                        <tr><td>Batch Assignment:</td><td style="text-align:right; font-weight:600;">CLAT 2026 Batch A</td></tr>
+                        <tr><td>Total Mocks Taken:</td><td style="text-align:right; font-weight:600;">45 Mock Exams</td></tr>
+                    </table>
+                </div>
+
+                <div>
+                    <h4 style="border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:12px;">Key Metric Indices</h4>
+                    <table style="width:100%; font-size:14px; line-height:2;">
+                        <tr><td>Batch Avg Score:</td><td style="text-align:right; font-weight:600;">88.2 / 150</td></tr>
+                        <tr><td>Batch Avg Consistency:</td><td style="text-align:right; font-weight:600;">85% Log Frequency</td></tr>
+                        <tr><td>At-Risk Students Count:</td><td style="text-align:right; font-weight:600; color:#C0392B;">0 Students</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h4 style="border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px; margin-top:30px;">Subject Averages Distribution</h4>
+            <div class="table-container">
+                <table class="table" style="font-size:13px;">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>English</th>
+                            <th>GK</th>
+                            <th>Legal Reasoning</th>
+                            <th>Logical Reasoning</th>
+                            <th>QT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:700;">Averages</td>
+                            <td>21.2 / 30</td>
+                            <td>24.5 / 35</td>
+                            <td>28.1 / 40</td>
+                            <td>20.8 / 30</td>
+                            <td>8.3 / 15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 style="border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px; margin-top:30px;">Active Mistakes Audit Summary</h4>
+            <div class="table-container">
+                <table class="table" style="font-size:13px;">
+                    <thead>
+                        <tr>
+                            <th>Subject Section</th>
+                            <th>Mistakes Volume</th>
+                            <th>Resolved Rate</th>
+                            <th>Primary Cause</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Legal Reasoning</td><td>15 Logged</td><td>65% Resolved</td><td>Misreading exemption details</td></tr>
+                        <tr><td>Logical Reasoning</td><td>12 Logged</td><td>70% Resolved</td><td>Analytical reading errors</td></tr>
+                        <tr><td>Quantitative Techniques</td><td>18 Logged</td><td>40% Resolved</td><td>Calculation speed errors</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top:50px; display:flex; justify-content:space-between; font-size:13px;">
+                <div>Report Compiler: <strong>Dr. Vivek Sharma</strong></div>
+                <div style="border-top:1px solid #000000; width:150px; text-align:center; padding-top:5px;">Mentor Signature</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        document.getElementById('report-date').textContent = new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' });
+    </script>
+</body>
+</html>

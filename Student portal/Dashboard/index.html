@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        .recent-feedback {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .feedback-item {
+            border-left: 4px solid var(--accent-gold);
+            background-color: #FAF8F5;
+            padding: 16px;
+            border-radius: 0 12px 12px 0;
+            font-size: 14px;
+        }
+
+        .feedback-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--text-sub);
+            font-size: 12px;
+        }
+
+        .feedback-comment {
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .task-list-mini {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .task-item-mini:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox-mini {
+            accent-color: var(--accent-gold);
+            cursor: pointer;
+        }
+
+        .completed-task {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
+        
+        .quick-links-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .quick-link-btn {
+            background-color: #FAF8F5;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .quick-link-btn:hover {
+            border-color: var(--accent-gold);
+            background-color: var(--accent-gold-light);
+            transform: translateY(-2px);
+        }
+
+        .quick-link-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-gold);
+            stroke-width: 2;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Sidebar container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Welcome Back, <span id="student-name">Student</span>!</h1>
+                <p class="page-subtitle">Here is your CLAT preparation performance overview for today.</p>
+            </div>
+            <div>
+                <span id="current-date-badge" class="badge badge-resolved" style="padding: 8px 16px; font-size:14px;">Today</span>
+            </div>
+        </header>
+
+        <!-- KPI Metrics Grid -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Total Mocks Taken</p>
+                <h2 id="total-mocks-val" class="stat-value">-</h2>
+                <p class="stat-footer">Target: 25+ before CLAT</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Average Mock Score</p>
+                <h2 id="avg-score-val" class="stat-value">-</h2>
+                <p class="stat-footer">Cohort Avg: ~85.2</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Consistency Score</p>
+                <h2 id="consistency-val" class="stat-value">-</h2>
+                <p class="stat-footer">Based on daily logs logged</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Pending Mistakes</p>
+                <h2 id="pending-mistakes-val" class="stat-value">-</h2>
+                <p class="stat-footer">Need active resolution</p>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Split Layout -->
+        <div class="dashboard-layout">
+            <!-- Left Main Column -->
+            <div class="main-column">
+                
+                <!-- Quick Tasks Card -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>Today's Study Checklist</span>
+                        <a href="../Daily planner/index.html" class="btn btn-secondary" style="padding: 6px 12px; font-size:12px;">Go to Planner</a>
+                    </div>
+                    <ul id="task-list-container" class="task-list-mini">
+                        <li style="color:var(--text-sub); font-style:italic;">No tasks set for today. Go to the Daily Planner to add some!</li>
+                    </ul>
+                </div>
+
+                <!-- Recent Mentor Feedback Card -->
+                <div class="card">
+                    <h3 class="card-title">Recent Mentor Guidance</h3>
+                    <div id="feedback-container" class="recent-feedback">
+                        <p style="color:var(--text-sub); font-style:italic;">No feedback comments left yet. Submit a mock reflection to get mentor advice!</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Sidebar Column -->
+            <div class="side-column">
+                <!-- Subject Performance Highlights -->
+                <div class="card">
+                    <h3 class="card-title">Subject Summary</h3>
+                    <div style="margin-bottom: 20px;">
+                        <p class="stat-label" style="font-size: 13px;">Strongest Section</p>
+                        <h4 id="strongest-subject-val" style="font-size: 20px; font-weight:700; color: #27AE60;">-</h4>
+                    </div>
+                    <div>
+                        <p class="stat-label" style="font-size: 13px;">Weakest Section</p>
+                        <h4 id="weakest-subject-val" style="font-size: 20px; font-weight:700; color: #C0392B;">-</h4>
+                    </div>
+                </div>
+
+                <!-- Quick Actions links -->
+                <div class="card">
+                    <h3 class="card-title">Quick Actions</h3>
+                    <div class="quick-links-grid">
+                        <a href="../Daily planner/index.html" class="quick-link-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                            Plan Day
+                        </a>
+                        <a href="../Mock Reflection Mistakes Log/index.html" class="quick-link-btn">
+                            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            Log Mock
+                        </a>
+                        <a href="../Mistakes Log/index.html" class="quick-link-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            Log Mistake
+                        </a>
+                        <a href="../Progress Dashboard/index.html" class="quick-link-btn">
+                            <svg viewBox="0 0 24 24"><path d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            Charts
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inject App Scripts -->
+    <script src="../shared/app.js"></script>
+    <script>
+        // Set date badge
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date-badge').textContent = new Date().toLocaleDateString("en-US", options);
+
+        // Fetch Dashboard metrics
+        async function loadDashboard() {
+            // Set name from storage
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.full_name) {
+                document.getElementById('student-name').textContent = user.full_name;
+            }
+
+            try {
+                // Fetch metrics & config in parallel
+                const [configRes, res] = await Promise.all([
+                    fetchWithAuth('/api/exam-config'),
+                    fetchWithAuth('/api/student/dashboard-summary')
+                ]);
+                const config = await configRes.json();
+                const data = await res.json();
+                
+                const totalMarks = config.success ? config.total_marks : 150;
+                const examName = config.success ? config.exam_name : 'CLAT';
+                
+                document.getElementById('total-mocks-val').textContent = data.totalMocks;
+                document.getElementById('avg-score-val').textContent = data.avgScore + ' / ' + totalMarks;
+                document.getElementById('consistency-val').textContent = data.consistencyScore + '%';
+                document.getElementById('pending-mistakes-val').textContent = data.pendingMistakes;
+                document.getElementById('strongest-subject-val').textContent = data.strongestSubject;
+                document.getElementById('weakest-subject-val').textContent = data.weakestSubject;
+
+                // Update subtitle & target dynamically with configuration exam name
+                document.querySelector('.page-subtitle').textContent = `Here is your ${examName} preparation performance overview for today.`;
+                const statFooters = document.querySelectorAll('.stat-footer');
+                if (statFooters.length > 0) {
+                    statFooters[0].textContent = `Target: 25+ before ${examName}`;
+                }
+
+                // Load today's tasks from planner API
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const plannerRes = await fetchWithAuth(`/api/student/daily-planner?date=${todayStr}`);
+                const plannerData = await plannerRes.json();
+                
+                if (plannerData && plannerData.tasks && plannerData.tasks.length > 0) {
+                    const taskList = document.getElementById('task-list-container');
+                    taskList.innerHTML = '';
+                    plannerData.tasks.forEach(t => {
+                        const li = document.createElement('li');
+                        li.className = 'task-item-mini';
+                        li.innerHTML = `
+                            <input type="checkbox" class="task-checkbox-mini" ${t.is_completed ? 'checked' : ''} disabled>
+                            <span class="${t.is_completed ? 'completed-task' : ''}">${t.task_description}</span>
+                        `;
+                        taskList.appendChild(li);
+                    });
+                }
+
+                // Load recent comments
+                const mocksRes = await fetchWithAuth('/api/student/mock-reflections');
+                const mocksData = await mocksRes.json();
+                if (mocksData.success && mocksData.mocks) {
+                    const feedbackContainer = document.getElementById('feedback-container');
+                    const mockComments = [];
+                    
+                    mocksData.mocks.forEach(m => {
+                        if (m.comments && m.comments.length > 0) {
+                            m.comments.forEach(c => {
+                                mockComments.push({
+                                    comment: c.comment_text,
+                                    date: new Date(c.created_at).toLocaleDateString(),
+                                    mentor: c.mentor_name,
+                                    mock: m.mock_name
+                                });
+                            });
+                        }
+                    });
+
+                    if (mockComments.length > 0) {
+                        feedbackContainer.innerHTML = '';
+                        // Show up to 3 recent comments
+                        mockComments.slice(0, 3).forEach(c => {
+                            const div = document.createElement('div');
+                            div.className = 'feedback-item';
+                            div.innerHTML = `
+                                <div class="feedback-meta">
+                                    <span>${c.mentor} on <i>${c.mock}</i></span>
+                                    <span>${c.date}</span>
+                                </div>
+                                <div class="feedback-comment">"${c.comment}"</div>
+                            `;
+                            feedbackContainer.appendChild(div);
+                        });
+                    }
+                }
+
+            } catch (err) {
+                console.error("Dashboard failed to load database parameters: ", err);
+            }
+        }
+
+        window.addEventListener('load', loadDashboard);
+    </script>
+</body>
+</html>

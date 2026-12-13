@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Reflection Journal - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        /* Wizard Steps Progress Bar */
+        .step-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            background-color: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step-progress::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background-color: var(--border-color);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .step-node {
+            position: relative;
+            z-index: 2;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .step-node.active {
+            background-color: var(--accent-gold);
+            color: #000000;
+            box-shadow: 0 0 0 6px rgba(197, 160, 89, 0.2);
+        }
+
+        .step-node.completed {
+            background-color: #27AE60;
+            color: #FFFFFF;
+        }
+
+        .step-label {
+            position: absolute;
+            top: 42px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+        }
+
+        .step-node.active .step-label {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        /* Wizard Panels */
+        .step-panel {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wizard-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .attempts-calc {
+            background-color: #F7F5F0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Mock Reflection Journal</h1>
+                <p class="page-subtitle">Analyze scores, mental state, panics, and formulate next week's tactics.</p>
+            </div>
+            <div>
+                <a href="../Dashboard/index.html" class="btn btn-secondary">Discard Log</a>
+            </div>
+        </header>
+
+        <!-- Wizard Navigation Progress -->
+        <div class="step-progress">
+            <div class="step-node active" id="node-1"><span class="step-label">Basic & Scores</span>1</div>
+            <div class="step-node" id="node-2"><span class="step-label">Before Mock</span>2</div>
+            <div class="step-node" id="node-3"><span class="step-label">During Mock</span>3</div>
+            <div class="step-node" id="node-4"><span class="step-label">Mistake Analysis</span>4</div>
+            <div class="step-node" id="node-5"><span class="step-label">Action Plan</span>5</div>
+        </div>
+
+        <!-- Wizard Multi-Step Form -->
+        <form id="reflection-form">
+            
+            <!-- STEP 1: Basic Info & Scores -->
+            <div class="card step-panel active" id="panel-1">
+                <h3 class="card-title">Step 1: Mock Metrics</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mock-name" class="form-label">Mock Exam Name</label>
+                        <input type="text" id="mock-name" class="form-control" placeholder="e.g. LEXTEST #04 / CLAT National Mock" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mock-date" class="form-label">Date of Mock</label>
+                        <input type="date" id="mock-date" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group" style="grid-column: span 2; margin-top: 10px;">
+                        <h4 style="margin-bottom:15px; font-weight:700;">Section Scores</h4>
+                    </div>
+
+                    <!-- Dynamic Section Scores Container -->
+                    <div id="dynamic-scores-container" style="display: contents;">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <div class="attempts-calc">
+                    <h4 style="margin-bottom:15px; font-weight:700;">Question Breakdown</h4>
+                    <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="form-group">
+                            <label for="total-attempted" class="form-label">Total Attempted</label>
+                            <input type="number" id="total-attempted" class="form-control" min="0" max="150" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="total-correct" class="form-label">Total Correct</label>
+                            <input type="number" id="total-correct" class="form-control" min="0" max="150" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="total-incorrect" class="form-label">Total Incorrect</label>
+                            <input type="number" id="total-incorrect" class="form-control" min="0" max="150" value="0" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Before The Mock -->
+            <div class="card step-panel" id="panel-2">
+                <h3 class="card-title">Step 2: Sleep & Preparation (Before)</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="sleep-hours" class="form-label">Hours of Sleep (Prev Night)</label>
+                        <input type="number" id="sleep-hours" class="form-control" min="0" max="24" step="0.5" value="7.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="wake-up-time" class="form-label">Wake Up Time</label>
+                        <input type="time" id="wake-up-time" class="form-control" value="06:30">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="previous-day-study" class="form-label">What did you study/do the previous day?</label>
+                        <textarea id="previous-day-study" class="form-control" rows="3" placeholder="e.g. Revised formulas, solved 2 mock passages, light current affairs review."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="mental-state" class="form-label">Mental State Slider / Tag</label>
+                        <input type="text" id="mental-state" class="form-control" placeholder="e.g. Calm and confident, slightly anxious, exhausted.">
+                    </div>
+                    <div class="form-group">
+                        <label for="mock-day-prep" class="form-label">Mock Day Morning Routine</label>
+                        <input type="text" id="mock-day-prep" class="form-control" placeholder="e.g. Light stretching, breathing exercises, coffee.">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: During The Mock -->
+            <div class="card step-panel" id="panel-3">
+                <h3 class="card-title">Step 3: Performance Flow (During)</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" style="display:flex; align-items:center; gap: 10px;">
+                            <input type="checkbox" id="panicked" style="accent-color: var(--accent-gold); width:20px; height:20px;">
+                            <span>Did you panic at any point during the mock?</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="hardest-section" class="form-label">Which section was the hardest?</label>
+                        <select id="hardest-section" class="form-control">
+                            <option value="English">English Language</option>
+                            <option value="GK">General Knowledge / CA</option>
+                            <option value="Legal" selected>Legal Reasoning</option>
+                            <option value="Logical">Logical Reasoning</option>
+                            <option value="QT">Quantitative Techniques</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="time-management-reflection" class="form-label">Time Management Reflection</label>
+                        <textarea id="time-management-reflection" class="form-control" rows="4" placeholder="How was your pacing? Did you run out of time on any section?"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="energy-level" class="form-label">Energy / Concentration Levels</label>
+                        <input type="text" id="energy-level" class="form-control" placeholder="e.g. Sharp during first hour, fatigued towards end.">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Where Did You Lack? -->
+            <div class="card step-panel" id="panel-4">
+                <h3 class="card-title">Step 4: Weaknesses Analysis</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="weakest-section" class="form-label">Weakest Section (Lowest Score / Efficiency)</label>
+                        <select id="weakest-section" class="form-control">
+                            <option value="English">English Language</option>
+                            <option value="GK">General Knowledge / CA</option>
+                            <option value="Legal">Legal Reasoning</option>
+                            <option value="Logical">Logical Reasoning</option>
+                            <option value="QT" selected>Quantitative Techniques</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="unattempted-questions" class="form-label">Why questions were left unattempted?</label>
+                        <input type="text" id="unattempted-questions" class="form-control" placeholder="e.g. Ran out of time, passages too long.">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="mistake-reasons" class="form-label">Why did the mistakes happen?</label>
+                        <textarea id="mistake-reasons" class="form-control" rows="3" placeholder="e.g. Silly reading errors, lack of conceptual clarity in ratio proportions."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="mistake-pattern" class="form-label">Pattern of Mistakes Identified</label>
+                        <textarea id="mistake-pattern" class="form-control" rows="3" placeholder="e.g. Selecting answers too fast without reading all options, guessing in GK."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: What Will You Change? -->
+            <div class="card step-panel" id="panel-5">
+                <h3 class="card-title">Step 5: Tactical Action Items</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="strongest-subject" class="form-label">Strongest Section (Highest Score / Comfort)</label>
+                        <select id="strongest-subject" class="form-control">
+                            <option value="English" selected>English Language</option>
+                            <option value="GK">General Knowledge / CA</option>
+                            <option value="Legal">Legal Reasoning</option>
+                            <option value="Logical">Logical Reasoning</option>
+                            <option value="QT">Quantitative Techniques</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="first-thing-to-change" class="form-label">First major change to implement in the next mock</label>
+                        <input type="text" id="first-thing-to-change" class="form-control" placeholder="e.g. Start with GK first to save time, keep QT for middle.">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="next-week-tasks" class="form-label">Tactical Study tasks for next week</label>
+                        <textarea id="next-week-tasks" class="form-control" rows="3" placeholder="e.g. Solve 10 timed passages of Legal logical premise, revise GK booklets."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="final-reflection" class="form-label">Final overall reflection</label>
+                        <textarea id="final-reflection" class="form-control" rows="3" placeholder="Write any additional observations on sleep, focus, or strategy."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Footer Navigation Buttons -->
+            <div class="wizard-footer">
+                <button type="button" id="prev-btn" class="btn btn-secondary" style="visibility:hidden;">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px; height:16px; transform:scaleX(-1);"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    Previous Step
+                </button>
+                <button type="button" id="next-btn" class="btn btn-gold">
+                    <span>Next Step</span>
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        // Set mock date defaults
+        document.getElementById('mock-date').value = new Date().toISOString().slice(0, 10);
+
+        let examConfig = null;
+
+        async function initMockForm() {
+            try {
+                const res = await fetchWithAuth('/api/exam-config');
+                examConfig = await res.json();
+                if (examConfig.success) {
+                    // Set max marks on inputs dynamically
+                    document.getElementById('total-attempted').max = examConfig.total_marks;
+                    document.getElementById('total-correct').max = examConfig.total_marks;
+                    document.getElementById('total-incorrect').max = examConfig.total_marks;
+
+                    // Populate score inputs
+                    const container = document.getElementById('dynamic-scores-container');
+                    container.innerHTML = '';
+                    
+                    examConfig.subjects.forEach(sub => {
+                        const div = document.createElement('div');
+                        div.className = 'form-group';
+                        div.innerHTML = `
+                            <label class="form-label">${sub.subject_name} (Max ${sub.max_marks})</label>
+                            <input type="number" data-subject="${sub.subject_name}" class="form-control score-input-dynamic" min="-${sub.max_marks}" max="${sub.max_marks}" step="0.25" value="0" required>
+                        `;
+                        container.appendChild(div);
+                    });
+                    
+                    // Update dropdowns
+                    const hardestSelect = document.getElementById('hardest-section');
+                    const weakestSelect = document.getElementById('weakest-section');
+                    const strongestSelect = document.getElementById('strongest-subject');
+                    
+                    hardestSelect.innerHTML = '';
+                    weakestSelect.innerHTML = '';
+                    strongestSelect.innerHTML = '';
+                    
+                    examConfig.subjects.forEach((sub) => {
+                        const opt1 = new Option(sub.subject_name, sub.subject_name);
+                        const opt2 = new Option(sub.subject_name, sub.subject_name);
+                        const opt3 = new Option(sub.subject_name, sub.subject_name);
+                        
+                        hardestSelect.add(opt1);
+                        weakestSelect.add(opt2);
+                        strongestSelect.add(opt3);
+                    });
+                    
+                    // Set default selections
+                    if (examConfig.subjects.length > 0) {
+                        hardestSelect.selectedIndex = Math.min(2, examConfig.subjects.length - 1); // e.g. Legal
+                        weakestSelect.selectedIndex = examConfig.subjects.length - 1; // e.g. QT
+                        strongestSelect.selectedIndex = 0; // e.g. English
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to load exam config for mock log:", err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initMockForm);
+
+        // Wizard navigation logic
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateWizardUI() {
+            // Toggle panels
+            for (let i = 1; i <= totalSteps; i++) {
+                const panel = document.getElementById(`panel-${i}`);
+                const node = document.getElementById(`node-${i}`);
+                
+                if (i === currentStep) {
+                    panel.classList.add('active');
+                    node.classList.add('active');
+                } else {
+                    panel.classList.remove('active');
+                    node.classList.remove('active');
+                }
+
+                // Add completed visual cues
+                if (i < currentStep) {
+                    node.classList.add('completed');
+                } else {
+                    node.classList.remove('completed');
+                }
+            }
+
+            // Toggle prev button visibility
+            if (currentStep === 1) {
+                prevBtn.style.visibility = 'hidden';
+            } else {
+                prevBtn.style.visibility = 'visible';
+            }
+
+            // Update next button label
+            if (currentStep === totalSteps) {
+                nextBtn.querySelector('span').textContent = 'Submit Reflection';
+                nextBtn.classList.add('btn-gold');
+            } else {
+                nextBtn.querySelector('span').textContent = 'Next Step';
+                nextBtn.classList.remove('btn-gold');
+            }
+        }
+
+        nextBtn.addEventListener('click', async () => {
+            // Simple validation on Step 1 before proceeding
+            if (currentStep === 1) {
+                const mockName = document.getElementById('mock-name');
+                const mockDate = document.getElementById('mock-date');
+                if (!mockName.checkValidity() || !mockDate.checkValidity()) {
+                    mockName.reportValidity();
+                    mockDate.reportValidity();
+                    return;
+                }
+            }
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateWizardUI();
+            } else {
+                // Submit Form
+                await submitReflection();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                updateWizardUI();
+            }
+        });
+
+        async function submitReflection() {
+            // Collect Form data
+            const scoreInputs = document.querySelectorAll('.score-input-dynamic');
+            const scores = {};
+            scoreInputs.forEach(input => {
+                const sub = input.getAttribute('data-subject');
+                const val = parseFloat(input.value) || 0;
+                scores[sub] = val;
+            });
+
+            const bodyData = {
+                mock_name: document.getElementById('mock-name').value,
+                mock_date: document.getElementById('mock-date').value,
+                
+                score_english: scores['English'] || 0,
+                score_gk: scores['GK'] || 0,
+                score_legal: scores['Legal'] || 0,
+                score_logical: scores['Logical'] || 0,
+                score_qt: scores['QT'] || 0,
+                scores: scores,
+                
+                total_attempted: parseInt(document.getElementById('total-attempted').value) || 0,
+                total_correct: parseInt(document.getElementById('total-correct').value) || 0,
+                total_incorrect: parseInt(document.getElementById('total-incorrect').value) || 0,
+                
+                sleep_hours: parseFloat(document.getElementById('sleep-hours').value) || 0,
+                previous_day_study: document.getElementById('previous-day-study').value,
+                mental_state: document.getElementById('mental-state').value,
+                wake_up_time: document.getElementById('wake-up-time').value + ':00', // Format as time HH:MM:SS
+                mock_day_prep: document.getElementById('mock-day-prep').value,
+                
+                panicked: document.getElementById('panicked').checked,
+                hardest_section: document.getElementById('hardest-section').value,
+                time_management_reflection: document.getElementById('time-management-reflection').value,
+                energy_level: document.getElementById('energy-level').value,
+                
+                weakest_section: document.getElementById('weakest-section').value,
+                mistake_reasons: document.getElementById('mistake-reasons').value,
+                mistake_pattern: document.getElementById('mistake-pattern').value,
+                unattempted_questions: document.getElementById('unattempted-questions').value,
+                
+                strongest_subject: document.getElementById('strongest-subject').value,
+                first_thing_to_change: document.getElementById('first-thing-to-change').value,
+                next_week_tasks: document.getElementById('next-week-tasks').value,
+                final_reflection: document.getElementById('final-reflection').value
+            };
+
+            try {
+                const res = await fetchWithAuth('/api/student/mock-reflections', {
+                    method: 'POST',
+                    body: JSON.stringify(bodyData)
+                });
+                const response = await res.json();
+                
+                if (response.success) {
+                    showToast("Mock Reflection Submitted Successfully!");
+                    setTimeout(() => {
+                        window.location.href = '../Dashboard/index.html';
+                    }, 1500);
+                } else {
+                    showToast("Failed to save reflection.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Save error. Offline demo bypass triggered.", "success");
+                setTimeout(() => {
+                    window.location.href = '../Dashboard/index.html';
+                }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile View - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .profile-grid-cols {
+            display: grid;
+            grid-template-columns: 1fr 2.5fr;
+            gap: 30px;
+        }
+
+        .student-sidebar-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            height: fit-content;
+        }
+
+        .profile-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            margin-top: 30px;
+        }
+
+        .mock-reflection-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .scores-badges-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .score-badge {
+            background-color: #F7F5F0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .reflection-block {
+            background-color: #FAF8F5;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .reflection-block-title {
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        /* Comment Area */
+        .comments-section {
+            border-top: 1px dashed var(--border-color);
+            margin-top: 20px;
+            padding-top: 15px;
+        }
+
+        .comment-bubble {
+            background-color: #F3F1EC;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .comment-bubble-meta {
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <a href="../Dashboard/index.html" class="btn btn-secondary" style="margin-bottom:15px; padding: 6px 12px; font-size:12px;">&larr; Back to Directory</a>
+                <h1 class="page-title">Student Profile Analysis</h1>
+                <p class="page-subtitle">Detailed audit of daily plans, mock exam statistics, mistake logs, and reflections.</p>
+            </div>
+        </header>
+
+        <div class="profile-grid-cols">
+            
+            <!-- Left Side: Profile Summary Card -->
+            <div class="student-sidebar-card">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div class="user-avatar" style="width: 70px; height:70px; font-size: 28px; margin: 0 auto 15px auto;">S</div>
+                    <h2 id="std-fullname" style="font-size:22px; font-weight:700;">-</h2>
+                    <p id="std-batch" style="color:var(--text-sub); font-size:14px; margin-top:5px;">-</p>
+                </div>
+
+                <div style="border-top:1px solid var(--border-color); padding-top:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
+                        <span style="color:var(--text-sub);">Last Active:</span>
+                        <span id="std-lastactive" style="font-weight:600;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px;">
+                        <span style="color:var(--text-sub);">Consistency Index:</span>
+                        <span id="std-consistency" style="font-weight:700; color:var(--accent-gold);">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:14px;">
+                        <span style="color:var(--text-sub);">Total Mocks:</span>
+                        <span id="std-mockscount" style="font-weight:600;">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Content Sections -->
+            <div class="profile-content">
+                
+                <!-- Section 1: Mock Reflections Feed -->
+                <h3 class="profile-section-title">Mock Examination Reflections & Guidance</h3>
+                <div id="mocks-feed-container">
+                    <p style="color:var(--text-sub); font-style:italic;">No mock reflections logged by this student.</p>
+                </div>
+
+                <!-- Section 2: Daily study plan logs -->
+                <h3 class="profile-section-title">Daily Study Logs (Past 7 Days)</h3>
+                <div class="card" style="padding: 20px;">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Eng</th>
+                                    <th>GK</th>
+                                    <th>Legal</th>
+                                    <th>Logical</th>
+                                    <th>QT</th>
+                                    <th>Notes</th>
+                                    <th>Checklists</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plans-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align:center; color:var(--text-sub); font-style:italic;">No daily logs logged.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 3: Mistakes Log -->
+                <h3 class="profile-section-title">Mistakes Logbook</h3>
+                <div class="card" style="padding:20px;">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Description</th>
+                                    <th>Root Cause</th>
+                                    <th>Lesson Learned</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mistakes-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align:center; color:var(--text-sub); font-style:italic;">No mistakes recorded.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        // Parse URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('studentId');
+
+        async function loadStudentProfile() {
+            if (!studentId) {
+                showToast("Missing student parameter.", "error");
+                return;
+            }
+
+            try {
+                const res = await fetchWithAuth(`/api/mentor/student-profile/${studentId}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    const s = data.student;
+                    
+                    // Header card
+                    document.getElementById('std-fullname').textContent = s.full_name;
+                    document.querySelector('.user-avatar').textContent = s.full_name.charAt(0).toUpperCase();
+                    document.getElementById('std-batch').textContent = s.batch_name || 'CLAT 2026';
+                    document.getElementById('std-lastactive').textContent = s.last_active_at ? new Date(s.last_active_at).toLocaleDateString() : 'Never';
+                    document.getElementById('std-consistency').textContent = s.consistency_score + '%';
+                    document.getElementById('std-mockscount').textContent = data.mocks.length;
+
+                    // 1. Mock Reflections Feed
+                    const feed = document.getElementById('mocks-feed-container');
+                    if (data.mocks.length > 0) {
+                        feed.innerHTML = '';
+                        data.mocks.forEach(m => {
+                            const totalScore = (Number(m.score_english) + Number(m.score_gk) + Number(m.score_legal) + Number(m.score_logical) + Number(m.score_qt)).toFixed(2);
+                            const accuracy = m.total_attempted > 0 ? ((m.total_correct / m.total_attempted) * 100).toFixed(1) + '%' : '0%';
+                            
+                            const div = document.createElement('div');
+                            div.className = 'mock-reflection-card';
+                            
+                            // Load comments list
+                            let commentsHtml = '';
+                            if (m.comments && m.comments.length > 0) {
+                                m.comments.forEach(c => {
+                                    commentsHtml += `
+                                        <div class="comment-bubble">
+                                            <div class="comment-bubble-meta">${c.mentor_name} on ${new Date(c.created_at).toLocaleDateString()}</div>
+                                            <div>"${c.comment_text}"</div>
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                commentsHtml = `<p style="font-size:12px; color:var(--text-sub); font-style:italic; margin-bottom:15px;">No comments posted yet.</p>`;
+                            }
+
+                            div.innerHTML = `
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <h4 style="font-size:16px; font-weight:700;">${m.mock_name}</h4>
+                                    <span class="badge badge-resolved">${new Date(m.mock_date).toLocaleDateString()}</span>
+                                </div>
+
+                                <div class="scores-badges-row">
+                                    <div class="score-badge">Total Score: <span style="color:var(--accent-gold); font-weight:700;">${totalScore}</span></div>
+                                    <div class="score-badge">Accuracy: <span>${accuracy}</span> (${m.total_correct} / ${m.total_attempted} Qs)</div>
+                                    <div class="score-badge">Sleep: <span>${m.sleep_hours} Hrs</span></div>
+                                    <div class="score-badge">Panicked: <span style="color:${m.panicked ? '#C0392B' : '#27AE60'};">${m.panicked ? 'Yes' : 'No'}</span></div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                                    <div class="reflection-block">
+                                        <div class="reflection-block-title">Mental State & Morning Routine</div>
+                                        <div>State: ${m.mental_state || 'N/A'}<br>Morning Prep: ${m.mock_day_prep || 'N/A'}</div>
+                                    </div>
+                                    <div class="reflection-block">
+                                        <div class="reflection-block-title">Time Management & Energy</div>
+                                        <div>Pacing: ${m.time_management_reflection || 'N/A'}<br>Energy Level: ${m.energy_level || 'N/A'}</div>
+                                    </div>
+                                    <div class="reflection-block" style="grid-column: span 2;">
+                                        <div class="reflection-block-title">Where did they lack? (Root Causes & Patterns)</div>
+                                        <div><strong>Hardest Section:</strong> ${m.hardest_section}<br><strong>Weakest Section:</strong> ${m.weakest_section}<br><strong>Mistakes Cause:</strong> ${m.mistake_reasons || 'N/A'}<br><strong>Mistakes Pattern:</strong> ${m.mistake_pattern || 'N/A'}</div>
+                                    </div>
+                                    <div class="reflection-block" style="grid-column: span 2;">
+                                        <div class="reflection-block-title">Next Week Action Items</div>
+                                        <div><strong>First tactical change:</strong> ${m.first_thing_to_change || 'N/A'}<br><strong>Study Targets:</strong> ${m.next_week_tasks || 'N/A'}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Comment Board -->
+                                <div class="comments-section">
+                                    <h5 style="font-size:13px; font-weight:700; margin-bottom:12px;">Mentor Guidance Board</h5>
+                                    <div id="comments-container-${m.id}">${commentsHtml}</div>
+                                    
+                                    <div style="display:flex; gap:10px; margin-top:15px;">
+                                        <input type="text" id="new-comment-${m.id}" class="form-control" placeholder="Write feedback/recommendation...">
+                                        <button class="btn btn-gold" onclick="postMentorComment(${m.id})" style="border-radius:10px; font-size:13px; padding:10px 18px;">Post</button>
+                                    </div>
+                                </div>
+                            `;
+                            feed.appendChild(div);
+                        });
+                    }
+
+                    // 2. Daily Plans Table
+                    const plansTbody = document.getElementById('plans-table-body');
+                    if (data.plans.length > 0) {
+                        plansTbody.innerHTML = '';
+                        data.plans.forEach(p => {
+                            // Compile checklists
+                            let tasksHtml = '';
+                            if (p.tasks && p.tasks.length > 0) {
+                                p.tasks.forEach(t => {
+                                    tasksHtml += `<div>[${t.is_completed ? 'x' : ' '}] ${t.task_description}</div>`;
+                                });
+                            } else {
+                                tasksHtml = '<span style="color:var(--text-sub); font-style:italic;">None</span>';
+                            }
+
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${new Date(p.plan_date).toLocaleDateString()}</td>
+                                <td>${p.english_hours}h</td>
+                                <td>${p.gk_hours}h</td>
+                                <td>${p.legal_hours}h</td>
+                                <td>${p.logical_hours}h</td>
+                                <td>${p.qt_hours}h</td>
+                                <td style="font-size:12px; color:var(--text-sub); max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${p.daily_notes || ''}">${p.daily_notes || ''}</td>
+                                <td style="font-size:12px;">${tasksHtml}</td>
+                            `;
+                            plansTbody.appendChild(tr);
+                        });
+                    }
+
+                    // 3. Mistakes Log Table
+                    const mistakesTbody = document.getElementById('mistakes-table-body');
+                    if (data.mistakes.length > 0) {
+                        mistakesTbody.innerHTML = '';
+                        data.mistakes.forEach(m => {
+                            const tr = document.createElement('tr');
+                            const badgeClass = m.status === 'pending' ? 'badge-pending' : 'badge-resolved';
+                            tr.innerHTML = `
+                                <td style="font-weight:700;">${m.subject}</td>
+                                <td style="font-size:13px;">${m.mistake_description}</td>
+                                <td style="font-size:13px; color:var(--text-sub);">${m.root_cause}</td>
+                                <td style="font-size:13px; border-left: 2px solid var(--accent-gold); padding-left: 10px;">${m.lesson_learned}</td>
+                                <td><span class="badge ${badgeClass}">${m.status}</span></td>
+                            `;
+                            mistakesTbody.appendChild(tr);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Post feedback comment
+        window.postMentorComment = async function(mockId) {
+            const input = document.getElementById(`new-comment-${mockId}`);
+            const commentText = input.value.trim();
+            if (!commentText) return;
+
+            try {
+                const res = await fetchWithAuth('/api/mentor/comments', {
+                    method: 'POST',
+                    body: JSON.stringify({ mockReflectionId: mockId, commentText })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("Feedback comment posted!");
+                    input.value = '';
+                    loadStudentProfile(); // refresh data
+                } else {
+                    showToast("Failed to post comment.", "error");
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Save error. Offline demo bypass triggered.", "success");
+            }
+        };
+
+        window.addEventListener('load', loadStudentProfile);
+    </script>
+</body>
+</html>

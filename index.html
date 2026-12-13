@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLAT GUY - CLAT Aspirant Performance Journal</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #FAF7F2;
+            --card-bg: #FFFFFF;
+            --text-main: #000000;
+            --text-sub: #555555;
+            --accent-gold: #C5A059; /* Premium gold accent */
+            --accent-gold-hover: #D4AF37; /* Bright gold on hover */
+            --btn-bg: #000000;
+            --btn-text: #FFFFFF;
+            --font-family: 'Outfit', sans-serif;
+            --shadow-card: 0px 10px 30px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: var(--font-family);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1200px;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .logo-container {
+            display: inline-block;
+        }
+
+        .logo {
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .tagline {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-sub);
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .welcome-title {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .welcome-subtitle {
+            font-size: 18px;
+            color: var(--text-sub);
+            font-weight: 400;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+
+        .portal-card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            transition: var(--transition);
+        }
+
+        .portal-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0px 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            background-color: transparent;
+        }
+
+        .icon-container svg {
+            width: 50px;
+            height: 50px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+        }
+
+        .role-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 50px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            width: 100%;
+            max-width: 200px;
+            transition: var(--transition);
+        }
+
+        .login-btn svg {
+            width: 18px;
+            height: 18px;
+            transition: var(--transition);
+        }
+
+        /* Hover accents - General */
+        .login-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .login-btn:hover svg {
+            transform: translateX(4px);
+        }
+
+        /* Gold Accent Hover on all portal login buttons */
+        .portal-card .login-btn:hover,
+        .portal-card .login-btn:active {
+            background-color: var(--accent-gold-hover);
+            color: #FFFFFF;
+            box-shadow: 0px 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            max-width: 600px;
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .portal-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 400px;
+            }
+            body {
+                padding: 20px 10px;
+            }
+            .logo {
+                font-size: 36px;
+            }
+            .welcome-title {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <h1 class="logo">CLAT GUY</h1>
+            <p class="tagline">Track . Reflect . Improve</p>
+        </div>
+    </header>
+
+    <main>
+        <h2 class="welcome-title">Welcome to CLAT GUY</h2>
+        <p class="welcome-subtitle">Choose Your portal To continue</p>
+
+        <div class="portal-grid">
+            <!-- Student Card -->
+            <div class="portal-card student-card">
+                <div class="icon-container">
+                    <!-- Student with Book icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h3 class="role-name">Student</h3>
+                <a href="./Authentication/Student Login/index.html" class="login-btn">
+                    <span>Student Login</span>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Mentor Card -->
+            <div class="portal-card mentor-card">
+                <div class="icon-container">
+                    <!-- Mentor with whiteboard icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M19 8h2M18 10h4" />
+                    </svg>
+                </div>
+                <h3 class="role-name">Mentor</h3>
+                <a href="./Authentication/Mentor Login/index.html" class="login-btn">
+                    <span>Mentor Login</span>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Admin Card -->
+            <div class="portal-card admin-card">
+                <div class="icon-container">
+                    <!-- Shield/Admin security icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <h3 class="role-name">Admin</h3>
+                <a href="./Authentication/Admin Portal/index.html" class="login-btn">
+                    <span>Admin Login</span>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <footer>
+            Empowering CLAT Aspirants and mentors To track and Reflect the Progress
+        </footer>
+    </main>
+
+</body>
+</html>

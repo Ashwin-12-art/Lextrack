@@ -1,0 +1,214 @@
+:root {
+    --bg-color: #FAF7F2;
+    --card-bg: #FFFFFF;
+    --text-main: #000000;
+    --text-sub: #666666;
+    --accent-gold: #C5A059;
+    --accent-gold-hover: #D4AF37;
+    --border-color: #E2DDD5;
+    --input-focus: #000000;
+    --btn-bg: #000000;
+    --btn-text: #FFFFFF;
+    --font-family: 'Outfit', sans-serif;
+    --shadow-card: 0px 10px 40px rgba(0, 0, 0, 0.03);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: var(--font-family);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--card-bg);
+    border-radius: 24px;
+    padding: 50px 40px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(0, 0, 0, 0.01);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.auth-logo {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.auth-subtitle {
+    font-size: 15px;
+    color: var(--text-sub);
+    font-weight: 400;
+}
+
+.form-group {
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+
+.form-input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    font-family: var(--font-family);
+    font-size: 15px;
+    color: var(--text-main);
+    background-color: #FCFBF9;
+    transition: var(--transition);
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: var(--input-focus);
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+}
+
+.submit-btn {
+    width: 100%;
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    border-radius: 50px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    background-color: var(--accent-gold-hover);
+    box-shadow: 0px 8px 25px rgba(212, 175, 55, 0.35);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.submit-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: var(--transition);
+}
+
+.submit-btn:hover svg {
+    transform: translateX(4px);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 14px;
+    color: var(--text-sub);
+}
+
+.auth-footer a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.auth-footer a:hover {
+    color: var(--accent-gold);
+}
+
+/* Gold Theme Overrides for Student Login */
+body.student-theme {
+    --input-focus: var(--accent-gold);
+}
+
+body.student-theme .form-input:focus {
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+}
+
+body.student-theme .submit-btn {
+    background-color: var(--btn-bg);
+}
+
+body.student-theme .submit-btn:hover {
+    background-color: var(--accent-gold-hover);
+    box-shadow: 0px 8px 25px rgba(212, 175, 55, 0.35);
+}
+
+/* Error/Success Messages */
+.alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: none;
+}
+
+.alert-danger {
+    background-color: #FDF2F2;
+    color: #D8000C;
+    border: 1px solid #FFD2D2;
+}
+
+.alert-success {
+    background-color: #F4FAF4;
+    color: #270;
+    border: 1px solid #DFF2BF;
+}
+
+/* Back Link styling */
+.back-link {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-sub);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.back-link:hover {
+    color: var(--text-main);
+    transform: translateX(-4px);
+}
+
+.back-link svg {
+    width: 16px;
+    height: 16px;
+}

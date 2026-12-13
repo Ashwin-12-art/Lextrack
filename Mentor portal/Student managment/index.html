@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+</head>
+<body>
+
+    <!-- Sidebar container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Student Management</h1>
+                <p class="page-subtitle">Inspect cohorts, filter by active statuses, and check detailed activity metrics.</p>
+            </div>
+        </header>
+
+        <div class="card">
+            <h3 class="card-title">All Registered Students</h3>
+            
+            <div style="display:flex; gap:15px; margin-bottom: 25px;">
+                <input type="text" id="search-student" class="form-control" placeholder="Search by name..." style="flex-grow:1;">
+                <select id="status-filter" class="form-control" style="width:200px;">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active (Last 3 Days)</option>
+                    <option value="inactive">Inactive (> 3 Days)</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Current Batch</th>
+                            <th>Last Active</th>
+                            <th>Mocks Uploaded</th>
+                            <th>Mistakes Logged</th>
+                            <th>Consistency Index</th>
+                            <th>Active Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-table-body">
+                        <tr>
+                            <td colspan="7" style="text-align:center; color:var(--text-sub); padding:40px 0;">Loading students list...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        let students = [];
+
+        async function loadStudents() {
+            try {
+                const res = await fetchWithAuth('/api/mentor/students-list');
+                students = await res.json();
+                renderTable();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('student-table-body');
+            tbody.innerHTML = '';
+
+            const search = document.getElementById('search-student').value.toLowerCase().trim();
+            const status = document.getElementById('status-filter').value;
+
+            const filtered = students.filter(s => {
+                const nameMatch = s.full_name.toLowerCase().includes(search);
+                
+                // Active status check
+                const isInactive = !s.last_active_at || (new Date() - new Date(s.last_active_at)) > (3 * 24 * 60 * 60 * 1000);
+                const statusMatch = status === 'all' || 
+                                    (status === 'active' && !isInactive) || 
+                                    (status === 'inactive' && isInactive);
+
+                return nameMatch && statusMatch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-sub); padding:30px 0; font-style:italic;">No students match criteria.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const isInactive = !s.last_active_at || (new Date() - new Date(s.last_active_at)) > (3 * 24 * 60 * 60 * 1000);
+                const activeBadge = isInactive ? '<span class="badge badge-inactive">Inactive</span>' : '<span class="badge badge-active">Active</span>';
+                
+                const tr = document.createElement('tr');
+                tr.onclick = () => window.location.href = `/Mentor portal/Student Profile View/index.html?studentId=${s.id}`;
+                
+                tr.innerHTML = `
+                    <td style="font-weight:700;">${s.full_name}</td>
+                    <td>${s.batch_name}</td>
+                    <td>${s.last_active_at ? new Date(s.last_active_at).toLocaleDateString() : 'Never'}</td>
+                    <td style="text-align:center;">${s.mocks_count}</td>
+                    <td style="text-align:center;">${s.pending_mistakes} pending</td>
+                    <td style="font-weight:700;">${s.consistency_score}%</td>
+                    <td>${activeBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('search-student').addEventListener('input', renderTable);
+        document.getElementById('status-filter').addEventListener('change', renderTable);
+
+        window.addEventListener('load', loadStudents);
+    </script>
+</body>
+</html>

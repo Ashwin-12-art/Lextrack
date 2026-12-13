@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">My Profile & Account</h1>
+                <p class="page-subtitle">Manage your account details and view batch registrations.</p>
+            </div>
+        </header>
+
+        <div class="card" style="max-width: 600px;">
+            <h3 class="card-title">Profile Settings</h3>
+            
+            <form id="profile-form">
+                <div class="form-group">
+                    <label class="form-label">Email Address (Login)</label>
+                    <input type="email" id="profile-email" class="form-control" disabled style="background-color:#EFEFEF; cursor:not-allowed;">
+                    <p class="page-subtitle" style="font-size:12px; margin-top:5px;">Your login email is managed by the coaching institute administrator.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="profile-name" class="form-label">Full Name</label>
+                    <input type="text" id="profile-name" class="form-control" placeholder="Aman Sen" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Assigned Batch</label>
+                    <input type="text" id="profile-batch" class="form-control" disabled style="background-color:#EFEFEF; cursor:not-allowed;">
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <button type="submit" class="btn btn-gold" style="width: 100%;">Update Profile Name</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        function loadProfile() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('profile-email').value = user.email || '';
+            document.getElementById('profile-name').value = user.full_name || '';
+            document.getElementById('profile-batch').value = 'CLAT 2026 Batch A';
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('profile-name').value.trim();
+            if (!name) return;
+
+            // Update local storage name mock
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            user.full_name = name;
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            // Re-render sidebar details
+            injectSidebar(user);
+
+            showToast("Profile name updated successfully!");
+        });
+
+        window.addEventListener('load', loadProfile);
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Logs and temporary status files
+*.log
+npm-debug.log*
+db-status.txt
+
+# OS and local shortcuts
+.DS_Store
+Thumbs.db
+*.lnk

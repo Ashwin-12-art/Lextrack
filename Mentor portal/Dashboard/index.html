@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .search-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex-grow: 1;
+        }
+
+        .at-risk-indicator {
+            background-color: #FAF0F0;
+            border-left: 4px solid #C0392B;
+            padding: 12px 18px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .metric-sparkline {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+            width: 80px;
+        }
+
+        .spark-bar {
+            background-color: var(--accent-gold);
+            width: 8px;
+            border-radius: 1px;
+            transition: var(--transition);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Mentor Control Panel</h1>
+                <p class="page-subtitle">Monitor batch-wide preparation, identify weak areas, and review student progress metrics.</p>
+            </div>
+            <div>
+                <a href="../Analytics Dashboard/index.html" class="btn btn-gold">View Cohort Charts</a>
+            </div>
+        </header>
+
+        <!-- Batch-wide KPIs -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Total Cohort Students</p>
+                <h2 id="total-students-val" class="stat-value">-</h2>
+                <p class="stat-footer">Active in current batch</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Batch Average Score</p>
+                <h2 id="batch-avg-score" class="stat-value">-</h2>
+                <p class="stat-footer">Target: 95+ / 150</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Batch Avg Consistency</p>
+                <h2 id="batch-avg-consistency" class="stat-value">-</h2>
+                <p class="stat-footer">Daily study logs logging frequency</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Students At Risk</p>
+                <h2 id="at-risk-val" class="stat-value">-</h2>
+                <p class="stat-footer" style="color:#C0392B;">Inactive > 3 days</p>
+            </div>
+        </section>
+
+        <!-- At-Risk Notification Box -->
+        <div id="at-risk-box" class="at-risk-indicator">
+            <strong>Intervention Alert:</strong> The following students have been inactive for more than 3 days: <span id="inactive-list">None</span>
+        </div>
+
+        <!-- Student Listing Grid Card -->
+        <div class="card">
+            <h3 class="card-title">Student Preparation Directory</h3>
+
+            <!-- Search & Filters -->
+            <div class="search-row">
+                <input type="text" id="search-student" class="form-control search-input" placeholder="Search student name or email...">
+                <select id="batch-filter" class="form-control" style="width: 220px;">
+                    <option value="all">All Batches</option>
+                    <option value="CLAT 2026 Batch A">CLAT 2026 Batch A</option>
+                </select>
+            </div>
+
+            <!-- Directory Table -->
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Batch</th>
+                            <th>Last Active Date</th>
+                            <th>Mocks Submitted</th>
+                            <th>Unresolved Mistakes</th>
+                            <th>Consistency Index</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-directory-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--text-sub); font-style: italic; padding: 40px 0;">Loading student records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        let studentsList = [];
+
+        async function loadMentorDashboard() {
+            try {
+                // Fetch list of students
+                const res = await fetchWithAuth('/api/mentor/students-list');
+                studentsList = await res.json();
+
+                // Fetch batch-wide aggregated stats
+                const statsRes = await fetchWithAuth('/api/mentor/batch-analytics');
+                const stats = await statsRes.json();
+
+                // Populate KPI values
+                document.getElementById('total-students-val').textContent = studentsList.length;
+                
+                // Calculate batch average score
+                if (stats.success) {
+                    let totalScores = 0;
+                    let scoresCount = stats.performers.length;
+                    stats.performers.forEach(p => {
+                        totalScores += Number(p.avg_score);
+                    });
+                    const avgScore = scoresCount > 0 ? (totalScores / scoresCount).toFixed(1) : '0';
+                    document.getElementById('batch-avg-score').textContent = avgScore + ' / 150';
+
+                    // Calculate average consistency
+                    let sumCons = 0;
+                    studentsList.forEach(s => sumCons += s.consistency_score);
+                    const avgCons = studentsList.length > 0 ? Math.round(sumCons / studentsList.length) : 0;
+                    document.getElementById('batch-avg-consistency').textContent = avgCons + '%';
+
+                    // Handle Inactive/At-Risk students
+                    document.getElementById('at-risk-val').textContent = stats.inactive.length;
+                    if (stats.inactive.length > 0) {
+                        const alertBox = document.getElementById('at-risk-box');
+                        const names = stats.inactive.map(s => s.full_name).join(', ');
+                        document.getElementById('inactive-list').textContent = names;
+                        alertBox.style.display = 'block';
+                    }
+                }
+
+                // Render student directory
+                renderDirectory();
+
+            } catch (err) {
+                console.error("Mentor dashboard failed to fetch DB metrics: ", err);
+            }
+        }
+
+        function renderDirectory() {
+            const tbody = document.getElementById('student-directory-body');
+            tbody.innerHTML = '';
+
+            const searchQuery = document.getElementById('search-student').value.toLowerCase().trim();
+            const batchFilter = document.getElementById('batch-filter').value;
+
+            const filtered = studentsList.filter(s => {
+                const nameMatch = s.full_name.toLowerCase().includes(searchQuery);
+                const batchMatch = batchFilter === 'all' || s.batch_name === batchFilter;
+                return nameMatch && batchMatch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 40px 0; font-style:italic;">No students match the search criteria.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.onclick = () => window.location.href = `/Mentor portal/Student Profile View/index.html?studentId=${s.id}`;
+                
+                const lastActiveStr = s.last_active_at ? new Date(s.last_active_at).toLocaleDateString() : 'Never';
+                
+                // Color code consistency index
+                let consColor = '#27AE60';
+                if (s.consistency_score < 80) consColor = '#C5A059';
+                if (s.consistency_score < 50) consColor = '#C0392B';
+
+                tr.innerHTML = `
+                    <td style="font-weight:700;">${s.full_name}</td>
+                    <td>${s.batch_name}</td>
+                    <td>${lastActiveStr}</td>
+                    <td style="text-align:center;">${s.mocks_count}</td>
+                    <td style="text-align:center;"><span class="badge ${s.pending_mistakes > 0 ? 'badge-pending' : 'badge-resolved'}">${s.pending_mistakes} pending</span></td>
+                    <td style="font-weight:700; color:${consColor};">${s.consistency_score}%</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size:12px;">View Profile</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Search and Filter Event Listeners
+        document.getElementById('search-student').addEventListener('input', renderDirectory);
+        document.getElementById('batch-filter').addEventListener('change', renderDirectory);
+
+        window.addEventListener('load', loadMentorDashboard);
+    </script>
+</body>
+</html>

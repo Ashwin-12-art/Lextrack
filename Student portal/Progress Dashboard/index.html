@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Analytics - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .attempts-detail-card {
+            background-color: #FAF8F5;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .attempt-stat h4 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .attempt-stat p {
+            font-size: 11px;
+            color: var(--text-sub);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Progress & Score Analytics</h1>
+                <p class="page-subtitle">Visualize score trends, compare section efficiencies, and review historical mocks.</p>
+            </div>
+            <div>
+                <a href="../Mock Reflection Mistakes Log/index.html" class="btn btn-gold">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    New Mock Reflection
+                </a>
+            </div>
+        </header>
+
+        <!-- KPI Row -->
+        <section class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-card">
+                <p class="stat-label">Total Completed Mocks</p>
+                <h2 id="total-mocks-val" class="stat-value">-</h2>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Overall Average Score</p>
+                <h2 id="avg-score-val" class="stat-value">-</h2>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Mock Accuracy Index</p>
+                <h2 id="accuracy-val" class="stat-value">-</h2>
+            </div>
+        </section>
+
+        <!-- Charts Split Layout -->
+        <div class="analytics-grid">
+            <!-- Left Chart: Score Trends over Time -->
+            <div class="card">
+                <h3 class="card-title">Overall Score Progress Trends</h3>
+                <div class="chart-box">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Chart: Subject Strengths Radar -->
+            <div class="card">
+                <h3 class="card-title">Subject Breakdown</h3>
+                <div class="chart-box">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Mock Reflections Table -->
+        <div class="card">
+            <h3 class="card-title">Mock Examination Reflections Log</h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Mock Name</th>
+                            <th>Date</th>
+                            <th>English</th>
+                            <th>GK</th>
+                            <th>Legal</th>
+                            <th>Logical</th>
+                            <th>QT</th>
+                            <th>Total Score</th>
+                            <th>Accuracy</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mocks-table-body">
+                        <tr>
+                            <td colspan="10" style="text-align: center; color: var(--text-sub); font-style: italic; padding: 40px 0;">No mocks logged. Click the button above to log your first mock.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        let trendsChartInstance = null;
+        let radarChartInstance = null;
+        let examConfig = null;
+
+        function getMockTotalScore(mock, subjects) {
+            let sum = 0;
+            subjects.forEach(sub => {
+                const val = (mock.scores && mock.scores[sub.subject_name] !== undefined)
+                    ? mock.scores[sub.subject_name]
+                    : (mock[`score_${sub.subject_name.toLowerCase()}`] !== undefined ? mock[`score_${sub.subject_name.toLowerCase()}`] : 0);
+                sum += Number(val);
+            });
+            return sum;
+        }
+
+        async function loadAnalytics() {
+            try {
+                // Fetch exam config first
+                const configRes = await fetchWithAuth('/api/exam-config');
+                examConfig = await configRes.json();
+                const totalMarks = examConfig.success ? examConfig.total_marks : 150;
+
+                // Fetch summary dashboard data
+                const summaryRes = await fetchWithAuth('/api/student/dashboard-summary');
+                const summary = await summaryRes.json();
+                
+                document.getElementById('total-mocks-val').textContent = summary.totalMocks;
+                document.getElementById('avg-score-val').textContent = summary.avgScore + ' / ' + totalMarks;
+
+                // Fetch mock records
+                const mocksRes = await fetchWithAuth('/api/student/mock-reflections');
+                const mocksData = await mocksRes.json();
+
+                if (mocksData.success && mocksData.mocks && mocksData.mocks.length > 0) {
+                    const mocks = mocksData.mocks.reverse(); // chronological order for charts
+                    
+                    // 1. Calculate accuracy index
+                    let totalAttempted = 0, totalCorrect = 0;
+                    mocks.forEach(m => {
+                        totalAttempted += m.total_attempted;
+                        totalCorrect += m.total_correct;
+                    });
+                    const accuracy = totalAttempted > 0 ? ((totalCorrect / totalAttempted) * 100).toFixed(1) + '%' : '0%';
+                    document.getElementById('accuracy-val').textContent = accuracy;
+
+                    // 2. Populate Mocks Table (newest first in table)
+                    const tableBody = document.getElementById('mocks-table-body');
+                    tableBody.innerHTML = '';
+                    
+                    // Dynamically build headers
+                    if (examConfig.success) {
+                        const tableHead = document.querySelector('.table thead tr');
+                        tableHead.innerHTML = `
+                            <th>Mock Name</th>
+                            <th>Date</th>
+                            ${examConfig.subjects.map(sub => `<th>${sub.subject_name}</th>`).join('')}
+                            <th>Total Score</th>
+                            <th>Accuracy</th>
+                            <th>Actions</th>
+                        `;
+                    }
+                    
+                    // Clone for newest-first table listing
+                    const newestFirst = [...mocks].reverse();
+                    newestFirst.forEach(m => {
+                        const total = getMockTotalScore(m, examConfig.subjects).toFixed(2);
+                        const acc = m.total_attempted > 0 ? ((m.total_correct / m.total_attempted) * 100).toFixed(1) + '%' : '0%';
+                        
+                        let subjectTDs = '';
+                        examConfig.subjects.forEach(sub => {
+                            const val = (m.scores && m.scores[sub.subject_name] !== undefined)
+                                ? m.scores[sub.subject_name]
+                                : (m[`score_${sub.subject_name.toLowerCase()}`] !== undefined ? m[`score_${sub.subject_name.toLowerCase()}`] : 0);
+                            subjectTDs += `<td>${val}</td>`;
+                        });
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="font-weight:700;">${m.mock_name}</td>
+                            <td>${new Date(m.mock_date).toLocaleDateString()}</td>
+                            ${subjectTDs}
+                            <td style="font-weight:700; color: var(--accent-gold);">${total}</td>
+                            <td>${acc}</td>
+                            <td>
+                                <button class="btn btn-secondary" onclick="viewReflectionDetails(${m.id})" style="padding: 6px 12px; font-size:12px;">View Reflection</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+
+                    // 3. Render Trend Line Chart (chronological)
+                    renderTrendsChart(mocks);
+
+                    // 4. Render Radar/Bar Subject Chart
+                    renderRadarChart(mocks);
+                } else {
+                    const tableBody = document.getElementById('mocks-table-body');
+                    const numCols = 5 + (examConfig.subjects ? examConfig.subjects.length : 5);
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="${numCols}" style="text-align: center; color: var(--text-sub); font-style: italic; padding: 40px 0;">No mocks logged. Click the button above to log your first mock.</td>
+                        </tr>
+                    `;
+                }
+            } catch (err) {
+                console.error("Failed to load analytics: ", err);
+            }
+        }
+
+        // Render line chart showing trends
+        function renderTrendsChart(mocks) {
+            const ctx = document.getElementById('trendsChart').getContext('2d');
+            const labels = mocks.map(m => m.mock_name);
+            const totalScores = mocks.map(m => getMockTotalScore(m, examConfig.subjects));
+            const totalMarks = examConfig && examConfig.success ? examConfig.total_marks : 150;
+
+            if (trendsChartInstance) trendsChartInstance.destroy();
+
+            trendsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Mock Score',
+                        data: totalScores,
+                        borderColor: '#C5A059',
+                        backgroundColor: 'rgba(197, 160, 89, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#C5A059',
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: totalMarks,
+                            ticks: {
+                                color: '#666666'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#666666'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render subject breakdown radar or bar
+        function renderRadarChart(mocks) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            const count = mocks.length;
+            const subjects = examConfig.subjects;
+            
+            const labels = subjects.map(sub => sub.subject_name);
+            const data = subjects.map(sub => {
+                let sum = 0;
+                mocks.forEach(m => {
+                    const val = (m.scores && m.scores[sub.subject_name] !== undefined)
+                        ? m.scores[sub.subject_name]
+                        : (m[`score_${sub.subject_name.toLowerCase()}`] !== undefined ? m[`score_${sub.subject_name.toLowerCase()}`] : 0);
+                    sum += Number(val);
+                });
+                return count > 0 ? (sum / count).toFixed(1) : 0;
+            });
+
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'bar', // Radar or clean Bar chart
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'My Section Average',
+                        data: data,
+                        backgroundColor: subjects.map((_, i) => i === 2 ? 'rgba(0, 0, 0, 0.7)' : 'rgba(197, 160, 89, 0.7)'),
+                        borderWidth: 0,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#666666'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#666666',
+                                font: {
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // View reflection details helper modal alert
+        window.viewReflectionDetails = function(mockId) {
+            // Find in table
+            const mocksRes = fetchWithAuth('/api/student/mock-reflections')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.mocks) {
+                        const mock = data.mocks.find(m => m.id === mockId);
+                        if (mock) {
+                            alert(
+                                `--- Mock Reflection: ${mock.mock_name} ---\n\n` +
+                                `[BEFORE THE MOCK]\n` +
+                                `- Sleep: ${mock.sleep_hours} hours\n` +
+                                `- Mental State: ${mock.mental_state}\n` +
+                                `- Previous Day Study: ${mock.previous_day_study || 'N/A'}\n\n` +
+                                `[DURING THE MOCK]\n` +
+                                `- Panicked: ${mock.panicked ? 'Yes' : 'No'}\n` +
+                                `- Hardest Section: ${mock.hardest_section}\n` +
+                                `- Time Management: ${mock.time_management_reflection || 'N/A'}\n\n` +
+                                `[WHERE DID YOU LACK]\n` +
+                                `- Weakest Section: ${mock.weakest_section}\n` +
+                                `- Mistake Pattern: ${mock.mistake_pattern || 'N/A'}\n` +
+                                `- Reason: ${mock.mistake_reasons || 'N/A'}\n\n` +
+                                `[TACTICAL CHANGES]\n` +
+                                `- First Change: ${mock.first_thing_to_change || 'N/A'}\n` +
+                                `- Next Week Tasks: ${mock.next_week_tasks || 'N/A'}\n` +
+                                `- Strongest Subject: ${mock.strongest_subject || 'N/A'}\n` +
+                                `- Reflection Summary: ${mock.final_reflection || 'N/A'}`
+                            );
+                        }
+                    }
+                });
+        };
+
+        window.addEventListener('load', loadAnalytics);
+    </script>
+</body>
+</html>

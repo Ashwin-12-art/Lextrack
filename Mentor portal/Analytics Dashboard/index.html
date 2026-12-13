@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cohort Analytics - CLAT GUY</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Shared stylesheet -->
+    <link rel="stylesheet" href="../shared/main.css">
+    <style>
+        .split-dashboard-rows {
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .ranking-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background-color: #FAF8F5;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <div class="app-container">
+        <header class="header-row">
+            <div>
+                <h1 class="page-title">Cohort Analytics Dashboard</h1>
+                <p class="page-subtitle">Visual overview of batch-wide subject scores, mistake frequencies, and top performaces.</p>
+            </div>
+        </header>
+
+        <!-- KPI analytics values -->
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-card">
+                <p class="stat-label">Weakest Subject (Batch-wide)</p>
+                <h2 id="weakest-batch-subj" class="stat-value" style="color: #C0392B;">-</h2>
+                <p class="stat-footer">Needs immediate workshop</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Strongest Subject (Batch-wide)</p>
+                <h2 id="strongest-batch-subj" class="stat-value" style="color: #27AE60;">-</h2>
+                <p class="stat-footer">Maintain high standard</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Most Common Root Cause</p>
+                <h2 id="common-root-cause" class="stat-value">-</h2>
+                <p class="stat-footer">Found in student mistake cards</p>
+            </div>
+        </div>
+
+        <!-- Charts split -->
+        <div class="analytics-grid">
+            <div class="card">
+                <h3 class="card-title">Subject Average Scores (Entire Cohort)</h3>
+                <div class="chart-box">
+                    <canvas id="batchSubjectsChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Mistake Frequencies by Section</h3>
+                <div class="chart-box">
+                    <canvas id="batchMistakesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables split -->
+        <div class="split-dashboard-rows">
+            <!-- Top Performers ranking -->
+            <div class="card">
+                <h3 class="card-title">Top Mock Performers</h3>
+                <ul id="rankings-container" class="ranking-list">
+                    <li style="color:var(--text-sub); font-style:italic;">Loading rankings...</li>
+                </ul>
+            </div>
+
+            <!-- Inactive students cards -->
+            <div class="card">
+                <h3 class="card-title" style="color:#C0392B;">Inactive Alert List</h3>
+                <ul id="inactive-container" class="ranking-list">
+                    <li style="color:var(--text-sub); font-style:italic;">Loading list...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="../shared/app.js"></script>
+    <script>
+        let batchSubjectsChartInstance = null;
+        let batchMistakesChartInstance = null;
+
+        async function loadCohortAnalytics() {
+            try {
+                const res = await fetchWithAuth('/api/mentor/batch-analytics');
+                const data = await res.json();
+
+                if (data.success) {
+                    // 1. Weakest and strongest subjects
+                    const avgs = data.subjectAverages;
+                    const subjectKeys = {
+                        'avg_english': 'English',
+                        'avg_gk': 'GK',
+                        'avg_legal': 'Legal',
+                        'avg_logical': 'Logical',
+                        'avg_qt': 'QT'
+                    };
+
+                    let strongest = 'None', weakest = 'None';
+                    let maxVal = -1, minVal = 999;
+                    Object.keys(avgs).forEach(key => {
+                        if (subjectKeys[key]) {
+                            const val = Number(avgs[key]);
+                            if (val > maxVal) { maxVal = val; strongest = subjectKeys[key]; }
+                            if (val < minVal) { minVal = val; weakest = subjectKeys[key]; }
+                        }
+                    });
+
+                    document.getElementById('strongest-batch-subj').textContent = strongest;
+                    document.getElementById('weakest-batch-subj').textContent = weakest;
+
+                    // 2. Common root cause
+                    if (data.topRootCauses && data.topRootCauses.length > 0) {
+                        document.getElementById('common-root-cause').textContent = data.topRootCauses[0].root_cause;
+                    } else {
+                        document.getElementById('common-root-cause').textContent = 'None logged';
+                    }
+
+                    // 3. Render Subject Averages Chart
+                    renderBatchSubjectsChart(avgs);
+
+                    // 4. Render Mistakes Pie Chart
+                    renderBatchMistakesChart(data.mistakesBySubject);
+
+                    // 5. Populate Top Performers list
+                    const rankContainer = document.getElementById('rankings-container');
+                    rankContainer.innerHTML = '';
+                    // Take top 5
+                    data.performers.slice(0, 5).forEach((p, idx) => {
+                        const li = document.createElement('li');
+                        li.className = 'ranking-item';
+                        li.innerHTML = `
+                            <span><strong>#${idx + 1}</strong> ${p.full_name}</span>
+                            <span style="font-weight:700; color:var(--accent-gold);">${Number(p.avg_score).toFixed(2)}</span>
+                        `;
+                        rankContainer.appendChild(li);
+                    });
+
+                    // 6. Populate Inactive Alert list
+                    const inactiveContainer = document.getElementById('inactive-container');
+                    inactiveContainer.innerHTML = '';
+                    if (data.inactive.length > 0) {
+                        data.inactive.forEach(s => {
+                            const li = document.createElement('li');
+                            li.className = 'ranking-item';
+                            li.style.backgroundColor = '#FAF0F0';
+                            li.style.borderLeft = '3px solid #C0392B';
+                            li.innerHTML = `
+                                <span>${s.full_name}</span>
+                                <span style="font-size:12px; color:#C0392B; font-weight:600;">${s.last_active_at ? new Date(s.last_active_at).toLocaleDateString() : 'Never'}</span>
+                            `;
+                            inactiveContainer.appendChild(li);
+                        });
+                    } else {
+                        inactiveContainer.innerHTML = `<li style="color:#27AE60; font-style:italic; text-align:center; padding:10px 0;">All students active!</li>`;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderBatchSubjectsChart(avgs) {
+            const ctx = document.getElementById('batchSubjectsChart').getContext('2d');
+            
+            if (batchSubjectsChartInstance) batchSubjectsChartInstance.destroy();
+
+            batchSubjectsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['English', 'GK', 'Legal', 'Logical', 'QT'],
+                    datasets: [{
+                        label: 'Cohort Section Average Score',
+                        data: [
+                            Number(avgs.avg_english).toFixed(1),
+                            Number(avgs.avg_gk).toFixed(1),
+                            Number(avgs.avg_legal).toFixed(1),
+                            Number(avgs.avg_logical).toFixed(1),
+                            Number(avgs.avg_qt).toFixed(1)
+                        ],
+                        backgroundColor: '#C5A059',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderBatchMistakesChart(mistakesList) {
+            const ctx = document.getElementById('batchMistakesChart').getContext('2d');
+            
+            const labels = mistakesList.map(m => m.subject);
+            const data = mistakesList.map(m => m.count);
+
+            if (batchMistakesChartInstance) batchMistakesChartInstance.destroy();
+
+            batchMistakesChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#000000',
+                            '#C5A059',
+                            '#888888',
+                            '#E2DDD5',
+                            '#D4AF37'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 12, font: { family: 'Outfit' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('load', loadCohortAnalytics);
+    </script>
+</body>
+</html>
